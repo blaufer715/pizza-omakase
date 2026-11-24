@@ -179,6 +179,7 @@ section.alt{background:var(--soft)}
 .pill.few{color:var(--crust)}
 .pill.full{color:var(--muted)}
 .event .act{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.event .act .btn{margin-inline-start:auto}
 .empty{padding:28px 0;color:var(--muted)}
 .private-card{width:50%;margin:clamp(40px,6vw,64px) auto 0;background:#14110D;color:#F1E9DA;border:1px solid #6E5A35;outline:1px solid #6E5A35;outline-offset:-6px;border-radius:2px;padding:clamp(24px,3.5vw,36px) clamp(18px,3vw,32px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background-image:radial-gradient(ellipse at top,rgba(201,164,92,.16),transparent 65%)}
 .private-card h3{font-family:var(--display);font-weight:700;font-size:clamp(1.25rem,2.4vw,1.6rem);letter-spacing:-.02em;color:#F7F1E6;margin:0}
@@ -351,7 +352,7 @@ const PRICE = 150; // ₪ per seat (an evening can override it with its own pric
 const EXAMPLE_EVENTS = [
   {date: "2026-11-11", time: "20:00", title: "Vegan Pizza Omakase", title_he: "פיצה אומקאסה טבעונית", location: "Northern Jaffa", location_he: "צפון יפו", seats_left: "1", status: "open", note: "", pay_link: "https://mrng.to/Jdc7gMnJVl"},
   {date: "2026-11-18", time: "20:00", title: "Pizza Omakase", title_he: "פיצה אומקאסה", location: "Northern Jaffa", location_he: "צפון יפו", seats_left: "4", status: "open", note: "", pay_link: "https://mrng.to/4sXIoniPWg"},
-  {date: "2026-11-25", time: "20:00", title: "Pizza Omakase", title_he: "פיצה אומקאסה", location: "Northern Jaffa", location_he: "צפון יפו", seats_left: "8", status: "open", note: "", pay_link: "https://mrng.to/SbXQcux80n"},
+  {date: "2026-11-25", time: "20:00", title: "Pizza Omakase", title_he: "פיצה אומקאסה", location: "Northern Jaffa", location_he: "צפון יפו", seats_left: "4", status: "open", note: "", pay_link: "https://mrng.to/SbXQcux80n"},
   {date: "2026-12-02", time: "20:00", title: "Pizza Omakase: 5 styles of pizza from Italy to America", title_he: "פיצה אומקאסה: 5 סגנונות פיצה, מאיטליה ועד אמריקה", location: "Northern Jaffa", location_he: "צפון יפו", seats_left: "8", status: "open", note: "", pay_link: "https://mrng.to/F7dpn0AbKh"},
   {date: "2026-12-09", time: "20:00", title: "Pizza Omakase: Chanuka Edition", title_he: "פיצה אומקאסה: מהדורת חנוכה", location: "Northern Jaffa", location_he: "צפון יפו", seats_left: "8", status: "open", note: "", pay_link: "https://mrng.to/qZVKkEKjK8"}
 ];
@@ -444,9 +445,9 @@ function renderEvents(events){
     const pill=document.createElement("span");
     if(full){pill.className="pill full";pill.textContent=I18N.t("Full")}
     else if(!isNaN(left)&&left<=4){pill.className="pill few";pill.textContent=left===1?I18N.t("1 seat left"):I18N.t("{n} seats left",{n:left})}
-    else{pill.className="pill open";pill.textContent=isNaN(left)?I18N.t("Seats open"):I18N.t("{n} seats open",{n:left})}
+    // more than 4 seats left: no badge, only the Reserve & pay button
     const pay=!full&&/^https:\/\//.test(e.pay_link||"")?e.pay_link:"";
-    act.append(pill);
+    if(pill.textContent) act.append(pill);
     if(pay){
       const b=document.createElement("a");b.className="btn small primary";b.href=pay;
       b.textContent=I18N.t("Reserve & pay");act.append(b);
