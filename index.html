@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="i18n.css?v=b4e3d03b">
-<script src="i18n.js?v=b269d861"></script>
+<script src="i18n.js?v=45fae641"></script>
 <style>
 /* Layout: one long counter-service scroll — hero → the tasting card → the pies → dates → book. Private events live on private-events.html.
    Palette: basil-ink on a cool flour-dusted marble, crust gold for warmth, tomato reserved for actions. */
@@ -190,6 +190,7 @@ section.alt{background:var(--soft)}
 .private-card .pc-btn:hover,.private-card .pc-btn:focus-visible{background:#C9A45C;color:#14110D}
 @media (max-width:700px){.private-card{width:min(100%,380px)}}
 @media (max-width:640px){.event{grid-template-columns:64px 1fr}.event .act{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}.date .day{font-size:2.1rem}}
+@media (max-width:640px){.event .act{flex-wrap:wrap;justify-content:flex-start}.event .act .btn{margin-inline-start:0}}
 
 /* forms */
 form.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -279,7 +280,7 @@ footer .wrap a:hover{color:var(--ink)}
 
   <section id="dates">
     <div class="wrap">
-      <div class="sec-head"><h2 data-he="הערבים הקרובים">Upcoming evenings</h2><p class="price-line" data-he="<b>₪150</b> לאורח"><b>₪150</b> per seat</p><p class="fine" data-he="המיקום המדויק יישלח אחרי השלמת ההזמנה. ביטול עד 48 שעות לפני הערב – החזר מלא; ביטול מאוחר יותר – ללא החזר.">Exact location to be shared after reservation is complete. Full refund if you cancel more than 48 hours before the evening; no refunds within 48 hours.</p></div>
+      <div class="sec-head"><h2 data-he="הערבים הקרובים">Upcoming evenings</h2><p class="price-line" data-he="<b>₪150</b> לאורח · <b>₪280</b> לשני אורחים"><b>₪150</b> per seat · <b>₪280</b> for two</p><p class="fine" data-he="המיקום המדויק יישלח אחרי השלמת ההזמנה. ביטול עד 48 שעות לפני הערב – החזר מלא; ביטול מאוחר יותר – ללא החזר.">Exact location to be shared after reservation is complete. Full refund if you cancel more than 48 hours before the evening; no refunds within 48 hours.</p></div>
       <p class="notice" id="eventsNotice" hidden></p>
       <div class="events" id="eventsList" aria-live="polite">
         <p class="empty" data-he="טוען תאריכים…">Loading dates…</p>
@@ -340,7 +341,8 @@ footer .wrap a:hover{color:var(--ink)}
 <script>
 /* ===================== SETTINGS =====================
    EVENTS_CSV_URL: your Google Sheet, published as CSV (File → Share → Publish to web → CSV).
-                   Columns: date | time | title | location | seats_left | status | price | pay_link | note | title_he | location_he
+                   Columns: date | time | title | location | seats_left | status | price | pay_link | note | title_he | location_he | price_2 | pay_link_2
+                   price_2 / pay_link_2 = total price and Morning link for 2 seats; pay_link then sells 1 seat. Leave both empty for a single button.
                    date as YYYY-MM-DD, status = open / full / hidden (hidden = not shown on the site; blank = open).
 ============================================================================ */
 const EVENTS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR-lP_wJIR6Vepet6Y2UDRExhSLIXeEjG2Xf9GtXmF34XiUtwmNr2so5jNAj9eTIJwAHDrVMnOuB5fs/pub?gid=0&single=true&output=csv"; // Google Sheet "Pizza Omakase – Evenings & Seats"
@@ -355,10 +357,10 @@ const EXAMPLE_EVENTS = [
   {date: "2026-11-25", time: "20:00", title: "Pizza Omakase", title_he: "פיצה אומקאסה", location: "Northern Jaffa", location_he: "צפון יפו", seats_left: "0", status: "full", note: "", pay_link: "https://mrng.to/SbXQcux80n"},
   {date: "2026-12-02", time: "20:00", title: "Pizza Omakase: 5 styles of pizza from Italy to America", title_he: "פיצה אומקאסה: 5 סגנונות פיצה, מאיטליה ועד אמריקה", location: "Northern Jaffa", location_he: "צפון יפו", seats_left: "7", status: "open", note: "", pay_link: "https://mrng.to/F7dpn0AbKh"},
   {date: "2026-12-09", time: "20:00", title: "Pizza Omakase: Chanuka Edition", title_he: "פיצה אומקאסה: מהדורת חנוכה", location: "Northern Jaffa", location_he: "צפון יפו", seats_left: "8", status: "hidden", note: "", pay_link: "https://mrng.to/qZVKkEKjK8"},
-  {date: "2026-12-30", time: "20:00", title: "Pizza Omakase", title_he: "פיצה אומקאסה", location: "Florentin, Tel Aviv", location_he: "פלורנטין, תל אביב", seats_left: "8", status: "open", price: "150", note: "", pay_link: "https://mrng.to/lPIyK00dY0"},
-  {date: "2027-01-06", time: "20:00", title: "Pizza Omakase: 5 Styles From Italy to America", title_he: "פיצה אומקאסה: 5 סגנונות, מאיטליה ועד אמריקה", location: "Florentin, Tel Aviv", location_he: "פלורנטין, תל אביב", seats_left: "8", status: "open", price: "150", note: "", pay_link: "https://mrng.to/p7dHniVlcv"},
-  {date: "2027-01-13", time: "20:00", title: "Pizza Omakase: Vegan Edition", title_he: "פיצה אומקאסה: המהדורה הטבעונית", location: "Florentin, Tel Aviv", location_he: "פלורנטין, תל אביב", seats_left: "8", status: "open", price: "150", note: "", pay_link: "https://mrng.to/zBaeOBGr3w"},
-  {date: "2027-01-20", time: "20:00", title: "Pizza Making Workshop", title_he: "סדנת הכנת פיצה", location: "Florentin, Tel Aviv", location_he: "פלורנטין, תל אביב", seats_left: "4", status: "open", price: "300", note: "", pay_link: "https://mrng.to/bhxccthYiN"}
+  {date: "2026-12-30", time: "20:00", title: "Pizza Omakase", title_he: "פיצה אומקאסה", location: "Florentin, Tel Aviv", location_he: "פלורנטין, תל אביב", seats_left: "8", status: "open", price: "150", note: "", pay_link: "https://mrng.to/lPIyK00dY0", price_2: "280", pay_link_2: "https://mrng.to/BwuACmNTxa"},
+  {date: "2027-01-06", time: "20:00", title: "Pizza Omakase: 5 Styles From Italy to America", title_he: "פיצה אומקאסה: 5 סגנונות, מאיטליה ועד אמריקה", location: "Florentin, Tel Aviv", location_he: "פלורנטין, תל אביב", seats_left: "8", status: "open", price: "150", note: "", pay_link: "https://mrng.to/p7dHniVlcv", price_2: "280", pay_link_2: "https://mrng.to/7H6keSNpMw"},
+  {date: "2027-01-13", time: "20:00", title: "Pizza Omakase: Vegan Edition", title_he: "פיצה אומקאסה: המהדורה הטבעונית", location: "Florentin, Tel Aviv", location_he: "פלורנטין, תל אביב", seats_left: "8", status: "open", price: "150", note: "", pay_link: "https://mrng.to/zBaeOBGr3w", price_2: "280", pay_link_2: "https://mrng.to/4PvsXYoVlt"},
+  {date: "2027-01-20", time: "20:00", title: "Pizza Making Workshop", title_he: "סדנת הכנת פיצה", location: "Florentin, Tel Aviv", location_he: "פלורנטין, תל אביב", seats_left: "4", status: "open", price: "300", note: "", pay_link: "https://mrng.to/bhxccthYiN", price_2: "550", pay_link_2: "https://mrng.to/3l7ZdMdt3G"}
 ];
 
 function isoIn(days){const d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10)}
@@ -452,10 +454,12 @@ function renderEvents(events){
     // more than 3 seats left: no badge, only the Reserve & pay button
     const pay=!full&&/^https:\/\//.test(e.pay_link||"")?e.pay_link:"";
     if(pill.textContent) act.append(pill);
-    if(pay){
-      const b=document.createElement("a");b.className="btn small primary";b.href=pay;
-      b.textContent=I18N.t("Reserve & pay");act.append(b);
-    }
+    const pay2=pay&&e.price_2&&/^https:\/\//.test(e.pay_link_2||"")?e.pay_link_2:"";
+    const addBtn=(href,text)=>{const b=document.createElement("a");b.className="btn small primary";b.href=href;b.textContent=text;act.append(b)};
+    if(pay2){
+      addBtn(pay,I18N.t("1 seat · ₪{p}",{p:e.price||PRICE}));
+      if(isNaN(left)||left>=2) addBtn(pay2,I18N.t("2 seats · ₪{p}",{p:e.price_2}));
+    }else if(pay) addBtn(pay,I18N.t("Reserve & pay"));
     row.append(date,info,act);list.appendChild(row);
   }
 }

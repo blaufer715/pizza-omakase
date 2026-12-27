@@ -16,6 +16,8 @@
     "Seats open": "יש מקומות פנויים",
     "Reserve & pay": "הזמנה ותשלום",
     "per seat": "לאורח",
+    "1 seat · ₪{p}": "מקום אחד · ₪{p}",
+    "2 seats · ₪{p}": "2 מקומות · ₪{p}",
     "Send request": "שליחת בקשה",
     // shared form messages
     "Please fill in \"{x}\" before sending.": "נא למלא \"{x}\" לפני השליחה.",
