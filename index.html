@@ -371,6 +371,15 @@ const EXAMPLE_EVENTS = [
   {date: "2027-01-20", time: "20:00", title: "Pizza Making Workshop", title_he: "סדנת הכנת פיצה", location: "Florentin, Tel Aviv", location_he: "פלורנטין, תל אביב", seats_left: "4", status: "open", price: "300", note: "", pay_link: "https://mrng.to/bhxccthYiN", price_2: "550", pay_link_2: "https://mrng.to/3l7ZdMdt3G"}
 ];
 
+/* Evenings kept off the site until a set day (Israel time): evening date -> first day it shows. */
+const SHOW_FROM = {"2027-01-06": "2027-01-01", "2027-01-27": "2027-01-01"};
+function isAnnounced(e){
+  const ilToday=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jerusalem"}).format(new Date());
+  // Jan 6 is now a regular Pizza Omakase: never show it under its old "5 Styles" name and payment links.
+  if(e.date==="2027-01-06"&&/5 styles/i.test(e.title||"")) return false;
+  return !SHOW_FROM[e.date]||ilToday>=SHOW_FROM[e.date];
+}
+
 function isoIn(days){const d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10)}
 
 function parseCSV(text){
@@ -402,7 +411,7 @@ async function loadEvents(){
     events=EXAMPLE_EVENTS;
   }
   const today=new Date().toISOString().slice(0,10);
-  events=events.filter(e=>e.date && e.date>=today && !["private","hidden"].includes((e.status||"").toLowerCase()) && (!e.test||new URLSearchParams(location.search).has("test"))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  events=events.filter(e=>e.date && e.date>=today && !["private","hidden"].includes((e.status||"").toLowerCase()) && isAnnounced(e) && (!e.test||new URLSearchParams(location.search).has("test"))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   renderEvents(events);
   addEventSchema(events);
 }
