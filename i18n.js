@@ -41,6 +41,7 @@
     "Thank you! Your review is now on the page.": "תודה! ההמלצה שלכם כבר מופיעה בעמוד.",
     "Send review": "שליחת המלצה",
     // thank-you pages
+    "Please write an allergy or a note before sending.": "כתבו אלרגיה או הערה לפני השליחה.",
     "Thanks, the chef has your note.": "תודה, ההערה הגיעה לשף.",
     "Your private evening is booked.": "הערב הפרטי שלכם שמור."
   };
